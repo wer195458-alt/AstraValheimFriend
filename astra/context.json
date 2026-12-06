@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "biome",
+    "day",
+    "night",
+    "health_pct",
+    "food",
+    "enemies",
+    "weather",
+    "world_alone"
+  ],
+  "properties": {
+    "biome": {
+      "type": "string",
+      "enum": [
+        "meadows",
+        "black_forest",
+        "swamp",
+        "mountain",
+        "plains",
+        "mistlands",
+        "ashlands",
+        "ocean",
+        "deep_north",
+        "unknown"
+      ]
+    },
+    "day": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "night": {
+      "type": "boolean"
+    },
+    "health_pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "food": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "enemies": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "weather": {
+      "type": "string",
+      "enum": [
+        "dry",
+        "wet",
+        "cold",
+        "freezing"
+      ]
+    },
+    "world_alone": {
+      "type": "boolean"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+# Every Valheim name this integration reads, for astra-bepinex's check-game-members:
+#   dotnet run --project <astra-bepinex>/tools/check-game-members -- check "<Valheim>/valheim_Data/Managed" members.tsv
+# It reads metadata only: nothing of the game is run, loaded or copied. Run it after every Valheim
+# update — a renamed member does not crash the plugin, it reads as its default (the plugin also names
+# every miss once in BepInEx/LogOutput.log).
+#
+# Valheim's code is assembly_valheim, not Assembly-CSharp, and another of its assemblies has a type
+# named Character too: types are looked for here first.
+# prefer-assembly: assembly_valheim
+#
+# Not covered here (the tool checks fields, properties and PARAMETERLESS instance methods only), so
+# they were read by hand from the installed game's code and are checked again by the plugin's own
+# runtime probe (see Probe.cs, "every Valheim name this build reads was found"):
+#   Player.Pickup(GameObject, bool, bool)     Humanoid's, public bool
+#   SEMan.HaveStatusEffect(int)               Player.GetSEMan() then this
+#   Character.Damage(HitData)                 and TreeBase/MineRock/MineRock5/Destructible.Damage(HitData)
+#   Character.GetAllCharacters()              static, List<Character>
+#   BaseAI.IsEnemy(Character, Character)      static, Boolean (the game's own faction/group rule)
+#   ZoneSystem.GetGlobalKey(string)           Boolean, read only (defeated_<boss>)
+#   Game.IsPaused()                           static, Boolean
+#   Chat.SetNpcText(GameObject, Vector3, float, float, string, string, bool)   (the bubble over her head)
+#   Pickable.Interact(Humanoid, bool, bool)   CanBePicked()
+#   HitData(): HitData.DamageTypes{m_chop, m_pickaxe, m_slash}, m_toolTier, m_point
+#
+# Type            Member                  Kind      ExpectedType
+Player            -                       type      -
+Player            m_localPlayer           static    Player
+Player            IsOnGround              method0   Boolean
+Player            IsCrouching             method0   Boolean
+Player            IsSitting               method0   Boolean
+Player            IsAttached              method0   Boolean
+Player            IsAttachedToShip        method0   Boolean
+Player            InBed                   method0   Boolean
+Player            IsSleeping              method0   Boolean
+Player            IsSwimming              method0   Boolean
+Player            InInterior              method0   Boolean
+Player            InShelter               method0   Boolean
+Player            IsTargeted              method0   Boolean
+Player            IsEncumbered            method0   Boolean
+Player            IsTeleporting           method0   Boolean
+Player            InCutscene              method0   Boolean
+Player            GetHeight               method0   Single
+Player            GetHealth               method0   Single
+Player            GetMaxHealth            method0   Single
+Player            GetStaminaPercentage    method0   Single
+Player            GetFoods                method0   List`1
+Player            GetSEMan                method0   SEMan
+Player            GetCurrentBiome         method0   Biome
+SEMan             -                       type      -
+SEMan             s_statusEffectRested    static    Int32
+SEMan             s_statusEffectWet       static    Int32
+SEMan             s_statusEffectCold      static    Int32
+SEMan             s_statusEffectFreezing  static    Int32
+EnvMan            -                       type      -
+EnvMan            instance                static    EnvMan
+EnvMan            m_dirLight              instance  Light
+EnvMan            GetDay                  method0   Int32
+ZNet              -                       type      -
+ZNet              instance                static    ZNet
+ZNet              IsServer                method0   Boolean
+ZNet              GetNrOfPlayers          method0   Int32
+Character         -                       type      -
+Character         GetLevel                method0   Int32
+Character         m_name                  instance  String
+Character         m_faction               instance  Faction
+ZoneSystem        -                       type      -
+ZoneSystem        instance                static    ZoneSystem
+Chat              -                       type      -
+Chat              instance                static    Chat
+HitData           -                       type      -
+HitData           m_damage                instance  DamageTypes
+HitData           m_point                 instance  Vector3
+HitData           m_toolTier              instance  Int16
+ItemDrop          -                       type      -
+Pickable          -                       type      -
+TreeBase          -                       type      -
+TreeLog           -                       type      -
+MineRock          -                       type      -
+MineRock5         -                       type      -
+Destructible      -                       type      -
+Game              -                       type      -

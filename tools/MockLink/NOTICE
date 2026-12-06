@@ -1,0 +1,11 @@
+MockLink — a stand-in for Astra's Link socket (AstraPlugins spec/games/link-v1.md).
+
+It is a developer's tool of this repository: it lets the Link half of this integration be tried in
+the game before Astra connects its own side (Astra Link exists only for an integration installed from
+Astra's signed catalogue). It is never built into the plugin and never part of astra-gi.zip.
+
+Taken from **KnlCE/astra-valheim** (tools/MockLink), MIT Licence, Copyright (c) KnlCE:
+https://github.com/KnlCE/astra-valheim
+
+Changes here: none of the protocol logic; tools/mock-link.py drives it from a command file so a whole
+test runs without typing into its console.

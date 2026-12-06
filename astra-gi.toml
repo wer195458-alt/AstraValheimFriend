@@ -1,0 +1,179 @@
+schema = 1
+# What Astra installs from this repository's release (astra-gi.zip, laid out by tools/make-astra-gi.sh).
+# The contract: docs/GAME-INTEGRATION-MANIFEST.md in https://github.com/mihailinl/astra-bepinex
+
+[integration]                      # metadata: shown to the player, never acted on
+id = "wer195458-alt.valheim-friend"
+name = "Astra, a friend in Valheim"
+version = "0.1.0"                  # = <Version> in AstraValheimFriend.csproj and version in astra-item.toml
+authors = ["wer195458-alt"]
+license = "MIT"                    # = LICENSE
+repo = "https://github.com/wer195458-alt/AstraValheimFriend"
+# [integration.mods] (play together with the player's own BepInEx, docs/GAME-INTEGRATION-
+# MANIFEST.md §7) is NOT here yet: this template is pinned to a runner release whose zip has no
+# chain/ (tools/pin-template.sh only moves the pin forward once v<version> is published), and the
+# launcher refuses a [[files]] rule that matches nothing in the zip (astra-game-launcher
+# package.rs: "not in the zip"). It comes back together with the next pin to a runner release that
+# actually ships chain/ — tools/check-template.sh's launcher `inspect` step is what catches this
+# class of mistake before it reaches a release.
+
+# The one file the game loads this integration through: Doorstop's winhttp.dll, which the
+# [[game_files]] row below places beside the game's program. A game loads a DLL of that name by
+# itself, so the Workshop catalogue refuses a community release that places one without naming it
+# here (loader-undeclared). Name only what your own [[game_files]] place.
+[integration.loader]
+proxies = ["winhttp.dll"]
+
+# What this integration asks of Astra: the [[config_writes]] row below hands it the avatar bridge's
+# ${bridge_token}, which only the "presentation" capability allows (the Workshop catalogue refuses a
+# manifest that passes the token on without declaring it). Nested under [integration], so a launcher
+# that does not know the table reads past it.
+[integration.capabilities]
+companion = ["presentation"]
+
+# Astra Link (AstraPlugins spec/games/link-v1.md, manifest.md §2.6): what Astra's AI is told about
+# Valheim and what it may ask of her there. Everything here stays on the player's own machine, and
+# what the game tells the model is facts (names from these schemas, numbers, booleans), never text.
+# Astra grants none of it until the player switches it on for Valheim.
+[integration.link]
+context = "astra/context.json"
+skill = "astra/SKILL.md"
+shares_other_players = false
+
+# Where she stands, turns, or speaks over her head: changes nothing in the game (`low`).
+[[integration.link.tools]]
+name = "say"
+description = "Say up to 64 characters over your head, on the player's screen only"
+params = "astra/tools/say.json"
+result = "astra/tools/say.result.json"
+danger = "low"
+companion = true
+
+[[integration.link.tools]]
+name = "move"
+description = "Follow the player, walk up to them now, or wait where you stand (ends any work)"
+params = "astra/tools/move.json"
+result = "astra/tools/move.result.json"
+danger = "low"
+companion = true
+
+[[integration.link.tools]]
+name = "look_at"
+description = "Turn to the player or to the nearest enemy for a few seconds"
+params = "astra/tools/look_at.json"
+result = "astra/tools/look_at.result.json"
+danger = "low"
+companion = true
+
+# Reading the game: runs whether or not she is drawn.
+[[integration.link.tools]]
+name = "status"
+description = "The player's health, stamina and food, and whether they are rested, wet, cold or encumbered"
+params = "astra/tools/status.json"
+result = "astra/tools/status.result.json"
+danger = "low"
+
+[[integration.link.tools]]
+name = "enemies"
+description = "Creatures fighting the player within 30 m: how many, how far the nearest is, its stars"
+params = "astra/tools/enemies.json"
+result = "astra/tools/enemies.result.json"
+danger = "low"
+
+# Her work in the player's own world (link-v1.md §5, "Actions in the game"): only when they ask,
+# only in a turn they started, only in a world they host alone. What she gathers goes into their bag.
+[[integration.link.tools]]
+name = "gather"
+description = "Go and gather wood, stone, berries or mushrooms nearby with your own tools, then come back"
+params = "astra/tools/gather.json"
+result = "astra/tools/gather.result.json"
+danger = "game"
+
+[[integration.link.tools]]
+name = "fight"
+description = "Fight for the player with your own weapon: the creature after them, or guard them until told to stop"
+params = "astra/tools/fight.json"
+result = "astra/tools/fight.result.json"
+danger = "game"
+
+[[integration.link.tools]]
+name = "stop_work"
+description = "Stop whatever you are doing for the player (gathering, fighting, guarding) and come back"
+params = "astra/tools/stop_work.json"
+result = "astra/tools/stop_work.result.json"
+danger = "low"
+stops = true
+companion = true
+
+[[integration.link.events]]
+name = "session_started"
+data = "astra/events/session_started.json"
+
+[[integration.link.events]]
+name = "session_ended"
+data = "astra/events/session_ended.json"
+
+[[integration.link.events]]
+name = "player_hurt"
+data = "astra/events/player_hurt.json"
+
+[[integration.link.events]]
+name = "player_died"
+data = "astra/events/player_died.json"
+speaks = true
+
+[[integration.link.events]]
+name = "player_revived"
+data = "astra/events/player_revived.json"
+
+[[integration.link.events]]
+name = "goal_reached"
+data = "astra/events/goal_reached.json"
+speaks = true
+
+# How her work for the player ended, when it ended on its own or by the game's rules: never for a
+# job their own call ended (stop_work, a new job, move), whose answer already says so.
+[[integration.link.events]]
+name = "work_ended"
+data = "astra/events/work_ended.json"
+
+[target]                           # which game
+steam_appid = 892970
+exe = "valheim.exe"                   # relative to the game folder
+platforms = ["windows-x64", "linux-proton"]
+anti_cheat = "none"                # Astra refuses anything else
+
+# Into the PROFILE (Astra's own folder for this game; never the game folder).
+[[files]]
+from = "BepInEx/core/**"           # BepInEx's core (paths inside the zip; ** = everything below)
+to = "${profile}/BepInEx/core/"
+
+[[files]]
+from = "BepInEx/plugins/**"        # the foundation (Astra/) AND this integration (AstraValheimFriend/)
+to = "${profile}/BepInEx/plugins/"
+
+# Beside the game's exe — the only files that touch the game folder. Each one is on the consent
+# sheet, pinned by its digest, backed up if it replaces a game file and restored on uninstall.
+[[game_files]]
+from = "winhttp.dll"               # Doorstop's proxy, as BepInEx ships it
+to = "${game}/winhttp.dll"
+sha256 = "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c"
+
+[[game_files]]
+from = "doorstop_config.ini"       # ships with enabled = false: Steam's own Play stays vanilla
+to = "${game}/doorstop_config.ini"
+
+[launch]
+# An argv ARRAY, never a shell string. Placeholders are filled per element (as Windows paths,
+# Z:\…, under Proton).
+args = ["--doorstop-enabled", "true",
+        "--doorstop-target-assembly", "${profile}/BepInEx/core/BepInEx.Preloader.dll"]
+# Wine DLL override for the game's Proton prefix (Linux), written into that prefix only.
+proton_dll_overrides = { winhttp = "native,builtin" }
+
+# INI keys set at every Play, inside the profile only.
+[[config_writes]]
+file = "${profile}/BepInEx/config/astra.unity-foundation.cfg"
+section = "Connection"
+set = { Port = "${bridge_port}", Token = "${bridge_token}" }
+#endif
