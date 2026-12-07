@@ -13,7 +13,7 @@ TFM=$(sed -n 's:.*<TargetFramework>\(.*\)</TargetFramework>.*:\1:p' "$NAME.cspro
 BUILD=bin/Release/$TFM
 FOUNDATION=foundation/unpacked
 
-for need in "$FOUNDATION/BepInEx/plugins/Astra/Astra.Unity.dll" "$BUILD/$NAME.dll" "$BUILD/astra-item.json" astra-gi.toml LICENSE; do
+for need in "$FOUNDATION/BepInEx/plugins/Astra/Astra.Unity.dll" "$BUILD/$NAME.dll" "$BUILD/astra-item.json" astra-gi.toml astra/context.json astra/SKILL.md LICENSE; do
   [ -f "$need" ] || { echo "make-astra-gi.sh: missing $need: run tools/fetch.sh and 'dotnet build -c Release' first" >&2; exit 1; }
 done
 
@@ -25,6 +25,9 @@ mkdir -p "$OUT/BepInEx/plugins/$NAME" "$OUT/licenses"
 cp "$BUILD/$NAME.dll" "$BUILD/astra-item.json" "$OUT/BepInEx/plugins/$NAME/"
 cp astra-gi.toml "$OUT/astra-gi.toml"
 cp LICENSE "$OUT/licenses/$NAME-LICENSE.txt"
+# Astra Link's schemas and skill, which [integration.link] names: the catalogue's probe refuses a
+# release whose manifest names a file its zip does not carry.
+cp -r astra "$OUT/astra"
 
 rm -f astra-gi.zip
 ( cd "$OUT" && zip -qr - . ) > astra-gi.zip

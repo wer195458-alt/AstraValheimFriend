@@ -33,6 +33,8 @@ def main() -> int:
         foundation / "BepInEx" / "plugins" / "Astra" / "Astra.Unity.dll",
         build / f"{NAME}.dll",
         build / "astra-item.json",
+        ROOT / "astra" / "context.json",
+        ROOT / "astra" / "SKILL.md",
         ROOT / "astra-gi.toml",
         ROOT / "LICENSE",
     ]
@@ -52,6 +54,9 @@ def main() -> int:
         (out / "licenses").mkdir(exist_ok=True)
         shutil.copy2(ROOT / "LICENSE", out / "licenses" / f"{NAME}-LICENSE.txt")
         shutil.copy2(ROOT / "astra-gi.toml", out / "astra-gi.toml")
+        # Astra Link's schemas and skill, which [integration.link] names: the catalogue's probe
+        # refuses a release whose manifest names a file its zip does not carry.
+        shutil.copytree(ROOT / "astra", out / "astra", dirs_exist_ok=True)
 
         target = ROOT / "astra-gi.zip"
         target.unlink(missing_ok=True)

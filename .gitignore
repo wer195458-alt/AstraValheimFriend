@@ -21,3 +21,6 @@ Unity.*.dll
 tools/mock-*.log
 tools/mock-cmds.txt
 tools/mock-driver.*
+
+# Local reproduction of the catalogue's probe (astra-game-launcher sources and a cargo build)
+.probe/
