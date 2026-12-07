@@ -5,7 +5,7 @@ schema = 1
 [integration]                      # metadata: shown to the player, never acted on
 id = "wer195458-alt.valheim-friend"
 name = "Astra, a friend in Valheim"
-version = "0.1.0"                  # = <Version> in AstraValheimFriend.csproj and version in astra-item.toml
+version = "0.1.1"                  # = <Version> in AstraValheimFriend.csproj and version in astra-item.toml
 authors = ["wer195458-alt"]
 license = "MIT"                    # = LICENSE
 repo = "https://github.com/wer195458-alt/AstraValheimFriend"
